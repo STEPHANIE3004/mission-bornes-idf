@@ -43,3 +43,14 @@ python -m bornes_idf.collecte --reference data/reference/reference_idf.parquet -
 python -m bornes_idf.couverture --statique data/brut/irve_statique_2026-12-14.csv --dynamique data/brut/irve_dynamique_2026-12-14.csv
 pytest
 ```
+
+## Phase 1 : cadrage et audit
+
+- Note de cadrage : `docs/01_cadrage.md`
+- Audit qualité et rattachement GPS vers IRIS : `docs/02_audit_qualite.md`
+
+```bash
+pip install -e ".[dev]"
+python -m bornes_idf.sources --dossier data/brut      # ORE, INSEE 2023, IGN, SDES, limités à l'IDF (environ 7 Mo)
+python -m bornes_idf.audit --brut data/brut           # constats dans data/audit/, tables dans data/intermediaire/
+```

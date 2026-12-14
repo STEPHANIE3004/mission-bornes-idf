@@ -15,7 +15,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.4"]
+# Analyse locale (phase 1 et suivantes) ; la collecte GitHub Actions n'en a pas besoin
+analyse = ["geopandas>=1.0", "shapely>=2.0", "pyogrio>=0.9", "pyproj>=3.6"]
+dev = ["pytest>=8", "ruff>=0.4", "bornes-idf[analyse]"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
