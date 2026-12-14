@@ -1,0 +1,78 @@
+name: Référence IDF quotidienne
+
+# Une fois par jour : télécharge le fichier statique IRVE (131 Mo) et publie la table
+# de référence des points d'Île-de-France sur la branche donnees-collecte.
+
+on:
+  schedule:
+    - cron: "17 3 * * *" # 03:17 UTC, hors des passages de la collecte
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: donnees-collecte # jamais en même temps que la collecte (même branche)
+  cancel-in-progress: false
+
+env:
+  # Dernier jour de collecte inclus (date à Paris). Modifiable sans commit via la
+  # variable de dépôt DATE_FIN_COLLECTE (Settings > Secrets and variables > Actions).
+  DATE_FIN_COLLECTE: ${{ vars.DATE_FIN_COLLECTE || '2027-01-03' }}
+  BRANCHE_DONNEES: donnees-collecte
+
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Vérifier la date de fin
+        id: fin
+        run: |
+          aujourdhui=$(TZ=Europe/Paris date +%F)
+          if [[ "$aujourdhui" > "$DATE_FIN_COLLECTE" ]]; then
+            echo "Collecte terminée depuis le $DATE_FIN_COLLECTE."
+            echo "terminee=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "terminee=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Désactiver les workflows de collecte
+        if: steps.fin.outputs.terminee == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow disable reference-quotidienne.yml -R "$GITHUB_REPOSITORY"
+          gh workflow disable collecte-30min.yml -R "$GITHUB_REPOSITORY"
+
+      - uses: actions/checkout@v4
+        if: steps.fin.outputs.terminee == 'false'
+
+      - uses: actions/setup-python@v5
+        if: steps.fin.outputs.terminee == 'false'
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installer le projet
+        if: steps.fin.outputs.terminee == 'false'
+        run: pip install .
+
+      - name: Récupérer la branche de données
+        if: steps.fin.outputs.terminee == 'false'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash scripts/branche_donnees.sh recuperer stockage
+
+      - name: Construire la référence IDF
+        if: steps.fin.outputs.terminee == 'false'
+        run: python -m bornes_idf.reference --sortie stockage/reference/reference_idf.parquet
+
+      - name: Publier
+        if: steps.fin.outputs.terminee == 'false'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          cp docs/branche_donnees.md stockage/README.md
+          bash scripts/branche_donnees.sh publier stockage "Référence IDF du $(date -u +%F)"

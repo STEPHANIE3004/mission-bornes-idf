@@ -40,4 +40,13 @@ Traçabilité : `date_maj`, `datagouv_*`, `deduplication_status`.
 2. **Doublons dynamiques** : 16 023 lignes répètent un identifiant déjà présent ; il faut garder l'horodatage le plus récent.
 3. **Horodatages hétérogènes** : 4 formats (avec ou sans fuseau, séparateur `T` ou espace), certains très anciens (2016). À normaliser en UTC.
 4. **Département** : `code_insee_commune` manque dans 27 % des lignes. Repli par le code postal de `adresse_station` : 22 623 points IDF avec l'INSEE seul, 30 153 avec le repli.
-5. **Encodage** : quelques lignes du statique contiennent des caractères mal encodés (`Acc�s`, `€` en cp1252). Sans effet sur les colonnes de jointure.
+5. **Commune** : le code postal ne sert qu'au département. La commune (et l'IRIS en phase 2) sera retrouvée à partir des coordonnées GPS, car un code postal n'est pas un code INSEE.
+6. **Encodage** : quelques lignes du statique contiennent des caractères mal encodés (`Acc�s`, `€` en cp1252). Sans effet sur les colonnes de jointure.
+
+## Choix retenus pour la collecte
+
+- **Doublons dynamiques** : on garde le relevé dont l'horodatage est le plus récent.
+- **Horodatages sans fuseau** : supposés en UTC (le schéma impose un fuseau, ces lignes sont hors norme).
+- **Département** : code INSEE, sinon code postal de l'adresse (7 530 points sur 30 153 en IDF).
+- **Point actif** : horodatage compris entre 24 h avant le relevé et 1 h après (au-delà, horloge jugée fausse).
+- **Volume attendu sur la branche donnees-collecte** : photo complète d'environ 160 Ko par jour, plus les changements. Estimation par simulation : 0,4 à 0,7 Mo par jour pour 1 000 à 2 000 changements par passage, soit 9 à 15 Mo pour 21 jours ; 39 Mo dans le pire cas (8 000 changements par passage).

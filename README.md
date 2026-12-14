@@ -24,4 +24,22 @@ pip install -e ".[dev]"
 
 ## Phase 0 : collecte
 
-En cours. Les sources sont décrites dans `docs/sources.md`.
+Sources : `docs/sources.md`. Résultats de couverture : `docs/couverture_phase0.md`.
+
+Deux workflows GitHub Actions écrivent sur la branche `donnees-collecte` (décrite dans `docs/branche_donnees.md`) :
+
+| Workflow | Fréquence | Télécharge | Produit |
+|---|---|---|---|
+| `reference-quotidienne.yml` | 1 fois par jour | statique (131 Mo) | `reference/reference_idf.parquet` |
+| `collecte-30min.yml` | toutes les 30 min | dynamique (10 Mo) | `collecte/AAAA-MM-JJ.parquet` |
+
+La collecte dure 21 jours : les deux workflows se désactivent seuls après la date `DATE_FIN_COLLECTE` (2027-01-03 par défaut, modifiable par une variable de dépôt).
+
+Commandes locales, sur des fichiers déjà téléchargés dans `data/brut/` :
+
+```bash
+python -m bornes_idf.reference --statique data/brut/irve_statique_2026-12-14.csv --sortie data/reference/reference_idf.parquet
+python -m bornes_idf.collecte --reference data/reference/reference_idf.parquet --dossier data/collecte --dynamique data/brut/irve_dynamique_2026-12-14.csv
+python -m bornes_idf.couverture --statique data/brut/irve_statique_2026-12-14.csv --dynamique data/brut/irve_dynamique_2026-12-14.csv
+pytest
+```
