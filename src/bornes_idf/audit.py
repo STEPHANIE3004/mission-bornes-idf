@@ -357,7 +357,9 @@ def audit_dynamique(brut: pd.DataFrame, ids_idf: set[str], instant: datetime) ->
     df = brut[brut["id_pdc_itinerance"].str.strip().isin(ids_idf)].copy()
     n = len(df)
     h = convertir_horodatages(df["horodatage"])
-    sans_fuseau = ~df["horodatage"].str.contains(r"(Z|[+-]\d{2}:?\d{2})$", regex=True, na=False)
+    sans_fuseau = ~df["horodatage"].str.contains(r"(?:Z|[+-]\d{2}:?\d{2})$", regex=True, na=False)
+    avance = (h - pd.Timestamp(instant)).dt.total_seconds() / 60
+    avance_max = max(float(avance[sans_fuseau].max()), 0.0) if sans_fuseau.any() else 0.0
     plus_recent = df.assign(h=h).sort_values("h").drop_duplicates("id_pdc_itinerance", keep="last")
     actifs = est_actif(plus_recent["h"], instant)
     return [
@@ -376,7 +378,16 @@ def audit_dynamique(brut: pd.DataFrame, ids_idf: set[str], instant: datetime) ->
             "Horodatage sans fuseau horaire (hors schéma)",
             sans_fuseau & h.notna(),
             n,
-            "Supposé en UTC",
+            f"Vérifié en UTC : aucun n'est en avance de plus de {avance_max:.0f} min sur la collecte "
+            "(en heure de Paris, les plus récents le seraient de 30 à 60 min)",
+        ),
+        constat(
+            s,
+            "Dates",
+            "Horodatage sans fuseau en avance de 30 à 70 min sur la collecte (signe d'une heure de Paris)",
+            sans_fuseau & avance.between(30, 70),
+            n,
+            "Aucune correction si nul ; sinon interpréter en heure de Paris",
         ),
         constat(
             s,

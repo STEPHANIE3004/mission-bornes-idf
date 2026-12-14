@@ -52,7 +52,8 @@
 |---|---|---:|---|
 | Doublons | Identifiant répété dans le même fichier | 802 / 18 251 (4,4%) | Garder le relevé à l'horodatage le plus récent |
 | Dates | Horodatage illisible | 0 / 18 251 | Ligne ignorée |
-| Dates | Horodatage sans fuseau horaire (hors schéma) | 2 701 / 18 251 (14,8%) | Supposé en UTC |
+| Dates | Horodatage sans fuseau horaire (hors schéma) | 2 701 / 18 251 (14,8%) | Vérifié en UTC : aucun n'est en avance de plus de 7 min sur la collecte (en heure de Paris, les plus récents le seraient de 30 à 60 min) |
+| Dates | Horodatage sans fuseau en avance de 30 à 70 min sur la collecte (signe d'une heure de Paris) | 0 / 18 251 | Aucune correction : aucun point actif ne change |
 | Dates | Horodatage dans le futur (plus d'une heure) | 0 / 18 251 | Point jugé non actif |
 | Dates | Horodatage de plus de 30 jours | 1 347 / 18 251 (7,4%) | Point non actif : exclu de la saturation |
 | Fraîcheur | Point non actif (horodatage de plus de 24 h) | 8 287 / 17 449 (47,5%) | Exclu de la saturation, gardé pour l'offre |
@@ -130,9 +131,9 @@ La fiche du jeu sur data.gouv.fr et le portail de l'Agence ORE ne définissent p
 | Courbevoie | 108 379 | 2,4 |
 | Poissy | 108 342 | 2,3 |
 
-**Décision proposée**, à valider avant la phase 2 :
+**Décision validée le 14/12/2026** :
 - **Volumes par commune (indicateurs 2, 3 et 6)** : utiliser le **SDES**. Il compte le parc en circulation, il sépare électriques et hybrides rechargeables, il est daté du 1er janvier et il couvre 2019 à 2026.
-- **Hybrides rechargeables** : compter un électrique pour 1 et un hybride rechargeable pour un coefficient à fixer (par exemple 0,5). Ils rechargent moins souvent et dépendent moins de la recharge publique.
+- **Hybrides rechargeables** : un électrique compte pour 1 et un hybride rechargeable pour 0,5 (hypothèse centrale). Avec les coefficients 0 et 1, le top 15 des communes ne change que d'une ou deux communes (voir la note de cadrage, hypothèse 6).
 - **ORE** : le garder seulement pour la tendance trimestrielle récente, en taux d'évolution. Les communes sièges de flottes en sont exclues.
 
 Sans ce changement, le besoin serait surestimé d'environ deux fois, et beaucoup plus dans les communes sièges de flottes.
@@ -178,7 +179,7 @@ Exemples relevés :
 ## 5. Conséquences pour la phase 2
 
 1. **Table de référence IDF** : la reconstruire avec la règle de localisation ci-dessus, soit 31 082 points avec IRIS et commune GPS. La couverture du dynamique sera recalculée sur ce périmètre.
-2. **Parc de voitures** : SDES au lieu d'ORE pour les volumes, électriques et hybrides rechargeables séparés (décision à valider).
+2. **Parc de voitures** : SDES au lieu d'ORE pour les volumes, électriques et hybrides rechargeables séparés, hybride compté pour 0,5 (décision validée).
 3. **Paris** : le parc SDES n'existe que pour Paris entier. Il sera réparti par arrondissement et par IRIS selon les ménages motorisés du recensement.
 4. **Puissance** : plafonnée à 400 kW par point. Les puissances vides (5,2 %) sont exclues de l'indicateur de puissance.
 5. **Évolution sur un an** : du 01/01/2025 au 01/01/2026 avec le SDES, ou du 30/09/2024 au 30/09/2025 avec ORE.
