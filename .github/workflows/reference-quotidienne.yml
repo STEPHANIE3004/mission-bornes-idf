@@ -76,3 +76,13 @@ jobs:
         run: |
           cp docs/branche_donnees.md stockage/README.md
           bash scripts/branche_donnees.sh publier stockage "Référence IDF du $(date -u +%F)"
+
+      # Copie de secours quotidienne de toute la branche (le dossier .git, caché, est exclu)
+      - name: Archiver la branche en artefact
+        if: steps.fin.outputs.terminee == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: donnees-collecte-${{ github.run_id }}
+          path: stockage/
+          retention-days: 30
+          if-no-files-found: error
