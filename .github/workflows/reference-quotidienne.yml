@@ -46,10 +46,10 @@ jobs:
           gh workflow disable reference-quotidienne.yml -R "$GITHUB_REPOSITORY"
           gh workflow disable collecte-30min.yml -R "$GITHUB_REPOSITORY"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.fin.outputs.terminee == 'false'
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: steps.fin.outputs.terminee == 'false'
         with:
           python-version: "3.12"
@@ -80,7 +80,7 @@ jobs:
       # Copie de secours quotidienne de toute la branche (le dossier .git, caché, est exclu)
       - name: Archiver la branche en artefact
         if: steps.fin.outputs.terminee == 'false'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: donnees-collecte-${{ github.run_id }}
           path: stockage/
