@@ -2,6 +2,10 @@
 
 Mission de conseil data (client fictif : un opérateur de bornes) : où installer les prochaines bornes de recharge en Île-de-France ?
 
+**Résultat provisoire (31/12/2026)** : commencer par Massy, Gennevilliers, Antony et Châtenay-Malabry, qui reçoivent 54 des 100 points. Détail dans [docs/03_recommandation.md](docs/03_recommandation.md).
+
+![Carte des 100 points recommandés](docs/carte_recommandation.png)
+
 ## Structure
 
 | Dossier | Contenu |
@@ -53,4 +57,15 @@ pytest
 pip install -e ".[dev]"
 python -m bornes_idf.sources --dossier data/brut      # ORE, INSEE 2023, IGN, SDES, limités à l'IDF (environ 7 Mo)
 python -m bornes_idf.audit --brut data/brut           # constats dans data/audit/, tables dans data/intermediaire/
+```
+
+## Phase 2 : indicateurs et recommandation
+
+- Recommandation, sensibilité et limites : `docs/03_recommandation.md`
+
+La branche `donnees-collecte` doit être copiée dans `data/` (dossier `collecte/`).
+
+```bash
+python -m bornes_idf.priorite --brut data/brut --intermediaire data/intermediaire --collecte data/collecte --sortie data/resultats
+python -m bornes_idf.carte --brut data/brut --resultats data/resultats --sortie docs/carte_recommandation.png
 ```
